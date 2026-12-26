@@ -43,3 +43,21 @@ test_that("filtering SDGs works", {
     dplyr::distinct(sdg) %>%
     dplyr::pull(sdg), c("SDG-03", "SDG-05"))
 })
+
+# Test that system_hits attribute is preserved when ensemble returns no hits
+test_that("detect_sdg preserves system_hits when ensemble predictions are all 0", {
+  skip_on_cran()
+  test_text <- projects[1]
+
+  result <- detect_sdg(test_text, verbose = FALSE)
+  expected_system_hits <- detect_sdg_systems(
+    text = test_text,
+    systems = c("Aurora", "Elsevier", "Auckland", "SIRIS", "SDSN", "SDGO"),
+    output = "documents",
+    verbose = FALSE
+  )
+
+  expect_equal(nrow(result), 0)
+  expect_equal(names(result), c("document", "sdg", "system", "hit"))
+  expect_equal(attr(result, "system_hits"), expected_system_hits)
+})

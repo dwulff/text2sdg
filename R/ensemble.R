@@ -180,12 +180,14 @@ detect_sdg <- function(text,
 
   # return early if all ensemble predictions are 0
   if (all(hits$pred == 0)) {
-    return(tibble::tibble(
+    hits <- tibble::tibble(
       document = factor(),
       sdg = character(),
       system = character(),
       hit = integer()
-    ))
+    )
+    attr(hits, "system_hits") <- system_hits
+    return(hits)
   }
 
   # output
